@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oil Spill Detection System - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌊 Oil Spill Detection System</h1>
+            <p>Automated detection using AIS and satellite data</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Vessel Anomalies</h3>
+                <p class="stat-value" id="total-anomalies">-</p>
+            </div>
+            <div class="stat-card">
+                <h3>Oil Spill Detections</h3>
+                <p class="stat-value" id="total-detections">-</p>
+            </div>
+            <div class="stat-card critical">
+                <h3>Confirmed Spills</h3>
+                <p class="stat-value" id="confirmed-spills">-</p>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Alerts</h3>
+                <p class="stat-value" id="pending-alerts">-</p>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="map-container">
+                <h2>Detection Map</h2>
+                <div id="map"></div>
+                <div style="margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button onclick="openImageUpload()" class="upload-btn">📤 Upload & Detect Image</button>
+                    <button onclick="openImageCompare()" class="upload-btn">🔄 Compare Images</button>
+                    <button onclick="openShipLookup()" class="upload-btn">🚢 Ship Lookup (IMO)</button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="section">
+                    <h2>Recent Alerts</h2>
+                    <div id="alerts-list"></div>
+                </div>
+
+                <div class="section">
+                    <h2>Recent Detections</h2>
+                    <div id="detections-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Viewer Modal -->
+    <div id="imageModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeImageModal()">&times;</span>
+            <h2 id="modalTitle">Satellite Image</h2>
+            <div id="imageContainer">
+                <img id="modalImage" src="" alt="Satellite Image">
+            </div>
+            <div id="imageDetails"></div>
+            <div id="detectionResult"></div>
+        </div>
+    </div>
+
+    <!-- Image Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeUploadModal()">&times;</span>
+            <h2>Upload Satellite Image for Detection</h2>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Select Image:</label>
+                    <input type="file" id="imageFile" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label>Latitude:</label>
+                    <input type="number" id="uploadLat" step="0.0001" value="19.0760" required>
+                </div>
+                <div class="form-group">
+                    <label>Longitude:</label>
+                    <input type="number" id="uploadLon" step="0.0001" value="72.8777" required>
+                </div>
+                <button type="submit" class="detect-btn">🔍 Detect Oil Spill</button>
+            </form>
+            <div id="uploadResult"></div>
+        </div>
+    </div>
+
+    <!-- Image Comparison Modal -->
+    <div id="compareModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCompareModal()">&times;</span>
+            <h2>Compare Satellite Images</h2>
+            <form id="compareForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Image 1 (Before/Reference):</label>
+                    <input type="file" id="compareImage1" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label>Image 2 (After/Target):</label>
+                    <input type="file" id="compareImage2" accept="image/*" required>
+                </div>
+                <button type="submit" class="detect-btn">🔄 Compare Images</button>
+            </form>
+            <div id="compareResult"></div>
+            <div id="compareImageContainer" style="margin-top: 20px; display: none;">
+                <h3>Comparison Result</h3>
+                <img id="compareResultImage" src="" alt="Comparison" style="max-width: 100%; border-radius: 8px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Ship Lookup Modal -->
+    <div id="shipLookupModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeShipLookupModal()">&times;</span>
+            <h2>Ship Lookup by IMO Number</h2>
+            <form id="shipLookupForm">
+                <div class="form-group">
+                    <label>IMO Number (7 digits):</label>
+                    <input type="text" id="imoNumber" placeholder="e.g., 1234567" pattern="[0-9]{7}" maxlength="7" required>
+                    <small style="color: #666;">Enter 7-digit IMO number</small>
+                </div>
+                <button type="submit" class="detect-btn">🔍 Lookup Ship</button>
+            </form>
+            <div id="shipLookupResult"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
